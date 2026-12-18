@@ -15,6 +15,7 @@ const IMAGES = {
   w4: ['src/assets/works/w4.jpg', 'image/jpeg'],
   w5: ['src/assets/works/w5.jpg', 'image/jpeg'],
   w6: ['src/assets/works/w6.jpg', 'image/jpeg'],
+  w7: ['src/assets/works/w7.jpg', 'image/jpeg'],
   qrWechat: ['src/assets/qr-wechat.jpg', 'image/jpeg'],
   qrMini: ['src/assets/qr-mini.jpg', 'image/jpeg'],
 };
