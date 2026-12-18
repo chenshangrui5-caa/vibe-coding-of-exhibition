@@ -38,16 +38,3 @@ if (/\{\{[A-Z]+/.test(out)) {
 const target = resolve(root, '计算万千世界-可编辑.html');
 writeFileSync(target, `\uFEFF${out}`);
 console.log(`built ${target} (${(Buffer.byteLength(out) / 1024).toFixed(0)} KB)`);
-
-const editorTemplate = readFileSync(resolve(root, 'editable/editor.src.html'), 'utf8');
-const seedJson = JSON.stringify(out)
-  .replace(/</g, '\\u003c')
-  .replace(/\u2028/g, '\\u2028')
-  .replace(/\u2029/g, '\\u2029');
-if (!editorTemplate.includes('{{SEED}}')) throw new Error('editable/editor.src.html 缺少 {{SEED}} 占位符');
-const editorHtml = editorTemplate.replace('{{SEED}}', () => seedJson);
-if (/\{\{[A-Z]+\}\}/.test(editorHtml)) throw new Error('编辑工作台模板中仍有未替换的占位符');
-
-const editorTarget = resolve(root, '编辑工作台.html');
-writeFileSync(editorTarget, `\uFEFF${editorHtml}`);
-console.log(`built ${editorTarget} (${(Buffer.byteLength(editorHtml) / 1024).toFixed(0)} KB)`);
