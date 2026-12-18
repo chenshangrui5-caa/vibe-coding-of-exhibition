@@ -85,7 +85,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
 /* ---------- background fx ---------- */
 .fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.fx-binary { position: absolute; inset: -12% 0; display: flex; justify-content: space-between; padding: 0 1.2vw; opacity: 0.18; }
+.fx-binary { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .82; image-rendering: pixelated; mix-blend-mode: screen; filter: drop-shadow(0 0 5px rgba(67,255,210,.35)); }
 .fx-col { width: 19px; height: 100%; overflow: hidden; }
 .fx-col pre {
   margin: 0;
@@ -616,7 +616,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
   <!-- ===================== 背景特效：二进制雨 / 扫描线 / 颗粒 ===================== -->
   <div class="fx" aria-hidden="true">
-    <div class="fx-binary" id="fxBinary"></div>
+    <canvas class="fx-binary" id="fxBinary" aria-hidden="true"></canvas>
     <div class="fx-scan"></div>
     <div class="fx-grain"></div>
     <canvas class="fx-particles" id="fxParticles"></canvas>
@@ -930,24 +930,69 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     if (src) el.src = src;
   });
 
-  /* ---------- 二进制雨背景（18 列，伪随机生成，固定种子保证每次一样） ---------- */
+  /* ---------- 像素位图数字雨 + CLI 命令 ---------- */
   var fxBinary = document.getElementById('fxBinary');
-  for (var bi = 0; bi < 28; bi += 1) {
-    var seed = (bi + 1) * 9973 + 12345;
-    var text = '';
-    for (var bk = 0; bk < 62; bk += 1) {
-      seed = (seed * 9301 + 49297) % 233280;
-      text += (seed / 233280 > 0.5 ? '1' : '0') + '\n';
-    }
-    var col = document.createElement('div');
-    col.className = 'fx-col';
-    col.style.setProperty('--dur', (24 + ((bi * 7) % 20)) + 's');
-    col.style.setProperty('--delay', -((bi * 9) % 28) + 's');
-    var pre = document.createElement('pre');
-    pre.textContent = text + text;
-    col.appendChild(pre);
-    fxBinary.appendChild(col);
+  var codeCtx = fxBinary.getContext('2d');
+  var codeScale = .5;
+  var codePointer = { x: -9999, y: -9999 };
+  var codeCommands = [
+    '> render --world computer --seed 2049',
+    '$ compile /geometry/*.mesh --output=light',
+    '> ./machine --mode generative --listen',
+    '$ data | transform --image --depth 07',
+    '> build --co-create --author=human+system',
+    '$ pixels --map /virtual/world --live'
+  ];
+  var codeFrame = 0;
+  function resizeCodeCanvas() {
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    codeScale = ratio / 2;
+    fxBinary.width = Math.max(1, Math.floor(window.innerWidth * codeScale));
+    fxBinary.height = Math.max(1, Math.floor(window.innerHeight * codeScale));
+    codeCtx.imageSmoothingEnabled = false;
   }
+  resizeCodeCanvas();
+  window.addEventListener('resize', resizeCodeCanvas);
+  window.addEventListener('pointermove', function (e) { codePointer.x = e.clientX * codeScale; codePointer.y = e.clientY * codeScale; });
+  function drawCodeMatrix(time) {
+    codeFrame += 1;
+    if (codeFrame % 2 === 0) {
+      var cw = fxBinary.width, ch = fxBinary.height;
+      codeCtx.clearRect(0, 0, cw, ch);
+      codeCtx.font = '6px monospace';
+      codeCtx.textBaseline = 'top';
+      codeCtx.shadowBlur = 3;
+      var cols = Math.ceil(cw / 7), rows = Math.ceil(ch / 9);
+      var commandRow = Math.floor((time / 1200) % Math.max(1, rows - 5));
+      for (var ry = 0; ry < rows; ry += 1) {
+        var isCommand = ry === commandRow || ry === commandRow + 2 || ry === commandRow + 4;
+        if (isCommand) {
+          var command = codeCommands[(Math.floor(time / 1200) + Math.floor(ry / 2)) % codeCommands.length];
+          var offset = -Math.floor((time / 90 + ry * 13) % 22);
+          var px = codePointer.x, py = codePointer.y;
+          var dist = Math.hypot(cw * .35 - px, ry * 9 - py);
+          var glow = Math.max(0, 1 - dist / 150);
+          codeCtx.fillStyle = 'rgba(112,255,218,' + (.28 + glow * .72) + ')';
+          codeCtx.shadowColor = '#61ffe0';
+          codeCtx.shadowBlur = 5 + glow * 15;
+          codeCtx.fillText(command, offset, ry * 9);
+          continue;
+        }
+        for (var cx = 0; cx < cols; cx += 1) {
+          var x = cx * 7, y = ry * 9;
+          var mouseGlow = Math.max(0, 1 - Math.hypot(x - codePointer.x, y - codePointer.y) / 145);
+          var alpha = .12 + Math.random() * .2 + mouseGlow * .65;
+          codeCtx.fillStyle = 'rgba(111,245,207,' + Math.min(alpha, .95) + ')';
+          codeCtx.shadowColor = '#69ffd9';
+          codeCtx.shadowBlur = mouseGlow > .12 ? 4 + mouseGlow * 10 : 0;
+          codeCtx.fillText(Math.random() > .5 ? '1' : '0', x, y);
+        }
+      }
+      codeCtx.shadowBlur = 0;
+    }
+    requestAnimationFrame(drawCodeMatrix);
+  }
+  requestAnimationFrame(drawCodeMatrix);
 
   /* ---------- 鼠标粒子轨迹 ---------- */
   var particleCanvas = document.getElementById('fxParticles');
