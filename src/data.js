@@ -151,18 +151,15 @@ export const SLIDES = [
   { id: 'intro', col: 0, chipKey: 'chipIntro', glyph: '万千世界', latin: 'COMPUTER WORLDS', img: IMAGES.key, caption: 'KEY VISUAL / 主视觉', fig: '01' },
   { id: 'curators', col: 0, chipKey: 'chipCurators', glyph: '策展', latin: 'CURATORS', img: IMAGES.w2, caption: 'FIG. 02 / CURATORS', fig: '02' },
   { id: 'organizers', col: 0, chipKey: 'chipOrganizers', glyph: '机构', latin: 'ORGANIZERS', img: IMAGES.w5, caption: 'FIG. 03 / ORGANIZERS', fig: '03' },
-  { id: 'artist', col: 1, chipKey: 'chipArtist', glyph: '文恺', latin: 'ARTIST', img: IMAGES.w6, caption: 'FIG. 04 / ARTIST', fig: '04' },
   { id: 'works', col: 1, chipKey: 'chipWorks', glyph: '作品', latin: 'WORKS', img: IMAGES.key, caption: 'FIG. 05 / WORKS INDEX', fig: '05' },
   { id: 'visit', col: 2, chipKey: 'chipVisit', glyph: '参观', latin: 'VISIT', img: IMAGES.map, caption: '展厅 3 平面图 / FLOOR PLAN', fig: '06', paper: true },
   { id: 'ticket', col: 2, chipKey: 'chipTicket', glyph: '购票', latin: 'TICKETS', img: IMAGES.w4, caption: 'FIG. 07 / TICKETS', fig: '07' },
-  { id: 'follow', col: 2, chipKey: 'chipFollow', glyph: '关注', latin: 'FOLLOW', img: IMAGES.w3, caption: 'FIG. 08 / FOLLOW', fig: '08' },
-  { id: 'contact', col: 2, chipKey: 'chipContact', glyph: '联系', latin: 'CONTACT', img: IMAGES.w1, caption: 'FIG. 09 / CONTACT', fig: '09' },
 ];
 
 export const COLUMNS = [
   { id: 'context', enKey: 'colContextEn', labelKey: 'colContext', slideIds: ['intro', 'curators', 'organizers'] },
-  { id: 'artists', enKey: 'colArtistsEn', labelKey: 'colArtists', slideIds: ['artist', 'works'] },
-  { id: 'info', enKey: 'colInfoEn', labelKey: 'colInfo', slideIds: ['visit', 'ticket', 'follow', 'contact'] },
+  { id: 'artists', enKey: 'colArtistsEn', labelKey: 'colArtists', slideIds: ['works'] },
+  { id: 'info', enKey: 'colInfoEn', labelKey: 'colInfo', slideIds: ['visit', 'ticket'] },
 ];
 
 export const WORKS = [
