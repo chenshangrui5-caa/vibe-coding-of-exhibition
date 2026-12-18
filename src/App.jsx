@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Aperture, ArrowDown, ArrowUp, ArrowUpRight, Asterisk, AtSign, Binary, BookOpen, Boxes, CalendarDays, Camera, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   Clock3, Compass, Cpu, CreditCard, Disc3, Download, Eye, Frame, Globe, Heart, Image as ImageIcon, Info, Landmark, Layers, Lightbulb, Link2, Mail, Map as MapIcon,
@@ -6,7 +6,7 @@ import {
   Timer, Users, X, Zap,
 } from 'lucide-react';
 import {
-  CHAPTER_KEYS, COLUMNS, CURATORS, DEFAULT_COPY, DEFAULT_ICONS, IMAGES, LINKS, SLIDES, SOCIALS, SITE_LINKS, WORKS,
+  CHAPTER_KEYS, COLUMNS, CURATORS, DEFAULT_COPY as COPY, DEFAULT_ICONS, IMAGES, LINKS, SLIDES, SOCIALS, SITE_LINKS, WORKS,
 } from './data';
 import './style.css';
 
@@ -18,98 +18,25 @@ const ICONS = {
   eye: Eye, info: Info, landmark: Landmark, card: CreditCard, users: Users, network: Network, binary: Binary, zap: Zap, disc: Disc3, aperture: Aperture,
   boxes: Boxes, frame: Frame, send: Send, music: Music2, lightbulb: Lightbulb, rocket: Rocket, asterisk: Asterisk, map: MapIcon, compass: Compass, timer: Timer,
 };
-const ICON_NAMES = Object.keys(ICONS);
 
-const SEED = typeof window !== 'undefined' && window.__CW_CONTENT__ ? window.__CW_CONTENT__ : null;
-const storageKey = () => `cw-edit-v2:${SEED?.id || 'base'}`;
-const baseline = () => ({
-  copy: { ...DEFAULT_COPY, ...(SEED?.copy || {}) },
-  icons: { ...DEFAULT_ICONS, ...(SEED?.icons || {}) },
-});
-function loadInitial() {
-  const base = baseline();
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
-    if (saved) return { copy: { ...base.copy, ...(saved.copy || {}) }, icons: { ...base.icons, ...(saved.icons || {}) } };
-  } catch { /* storage unavailable */ }
-  return base;
-}
-
-const Ctx = createContext({ editing: false, copy: DEFAULT_COPY, setField: () => {}, icons: DEFAULT_ICONS, openPicker: () => {} });
-
-function Editable({ id, value, onChange, editing, as: Tag = 'span', className = '', multiline = false, ...rest }) {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && el.innerText !== value && document.activeElement !== el) el.innerText = value;
-  }, [value, editing]);
-  const editable = editing ? {
-    contentEditable: 'plaintext-only',
-    suppressContentEditableWarning: true,
-    spellCheck: false,
-    'data-editable': id,
-    onInput: (e) => onChange(e.currentTarget.innerText),
-    onBlur: (e) => onChange(e.currentTarget.innerText.replace(/\n+$/, '')),
-    onPaste: (e) => {
-      e.preventDefault();
-      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-      document.execCommand('insertText', false, multiline ? text : text.replace(/\s*\n+\s*/g, ' '));
-    },
-    onKeyDown: (e) => {
-      e.stopPropagation();
-      if (e.key === 'Enter' && !multiline) { e.preventDefault(); e.currentTarget.blur(); }
-      if (e.key === 'Escape') e.currentTarget.blur();
-    },
-    onPointerDown: (e) => e.stopPropagation(),
-  } : {};
-  return <Tag ref={ref} className={`${className}${editing ? ' is-editable' : ''}`} {...rest} {...editable} />;
-}
-
-function T({ id, as = 'span', className = '', multiline = false }) {
-  const { editing, copy, setField } = useContext(Ctx);
-  return <Editable id={id} as={as} className={className} multiline={multiline} value={copy[id] ?? ''} onChange={(v) => setField(id, v)} editing={editing} />;
-}
-
-function ItemIcon({ name, size = 16, className = '' }) {
+function ItemIcon({ name, size = 16 }) {
   const Cmp = ICONS[name] || Sparkles;
-  return <Cmp size={size} strokeWidth={1.8} className={`ico ${className}`} aria-hidden="true" />;
+  return <Cmp size={size} strokeWidth={1.8} className="ico" aria-hidden="true" />;
 }
 
 function SlotIcon({ slot, size = 16 }) {
-  const { editing, icons, openPicker } = useContext(Ctx);
-  const name = icons[slot] || DEFAULT_ICONS[slot] || 'sparkles';
-  if (!editing) return <ItemIcon name={name} size={size} />;
-  const activate = (e) => { e.preventDefault(); e.stopPropagation(); openPicker(slot); };
-  return (
-    <span
-      role="button"
-      tabIndex={0}
-      className="icon-slot"
-      title={`点击更换图标 · ${name}`}
-      onClick={activate}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') activate(e); e.stopPropagation(); }}
-    >
-      <ItemIcon name={name} size={size} />
-      <span className="icon-slot-badge"><Pencil size={8} /></span>
-    </span>
-  );
+  return <ItemIcon name={DEFAULT_ICONS[slot] || 'sparkles'} size={size} />;
 }
 
-function Ext({ href, className = '', children, ...rest }) {
-  const { editing } = useContext(Ctx);
-  return (
-    <a className={`ext ${className}`} href={href} target="_blank" rel="noreferrer" {...rest} onClick={(e) => { if (editing) e.preventDefault(); }}>
-      {children}
-    </a>
-  );
+function Ext({ href, className = '', children }) {
+  return <a className={`ext ${className}`} href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
 
-function Cta({ href, slot, labelId, ghost = false }) {
-  const { editing } = useContext(Ctx);
+function Cta({ href, slot, label, ghost = false }) {
   return (
-    <a className={`cta${ghost ? ' cta-ghost' : ''}`} href={href} target="_blank" rel="noreferrer" onClick={(e) => { if (editing) e.preventDefault(); }}>
+    <a className={`cta${ghost ? ' cta-ghost' : ''}`} href={href} target="_blank" rel="noreferrer">
       <SlotIcon slot={slot} size={15} />
-      <T id={labelId} className="cta-text" />
+      <span>{label}</span>
       <ArrowUpRight size={13} className="cta-arrow" aria-hidden="true" />
     </a>
   );
@@ -147,38 +74,17 @@ function cardStyle(d) {
 }
 
 export default function App() {
-  const [initial] = useState(loadInitial);
-  const [copy, setCopy] = useState(initial.copy);
-  const [icons, setIcons] = useState(initial.icons);
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
-  const [editing, setEditing] = useState(false);
-  const [picker, setPicker] = useState(null);
   const [workFocus, setWorkFocus] = useState(null);
   const [qrOpen, setQrOpen] = useState(null);
   const [hintVisible, setHintVisible] = useState(true);
-  const [toast, setToast] = useState('');
   const rootRef = useRef(null);
   const stageRef = useRef(null);
   const lockRef = useRef(false);
-  const toastTimer = useRef(0);
   const total = SLIDES.length;
   const indexRef = useRef(index);
   indexRef.current = index;
-  const editingRef = useRef(editing);
-  editingRef.current = editing;
-
-  const showToast = useCallback((msg) => {
-    clearTimeout(toastTimer.current);
-    setToast(msg);
-    toastTimer.current = setTimeout(() => setToast(''), 2600);
-  }, []);
-
-  const setField = useCallback((key, value) => {
-    setCopy((c) => (c[key] === value ? c : { ...c, [key]: value }));
-  }, []);
-
-  const openPicker = useCallback((slot) => setPicker((prev) => (prev === slot ? null : slot)), []);
 
   const step = useCallback((delta) => {
     if (lockRef.current) return;
@@ -206,12 +112,11 @@ export default function App() {
     setIndex(next);
     setHintVisible(false);
     setQrOpen(null);
-    setPicker(null);
   }, [total]);
 
   useEffect(() => {
-    document.title = `${copy.title} — 西岸美术馆`;
-  }, [copy.title]);
+    document.title = `${COPY.title} — 西岸美术馆`;
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setHintVisible(false), 6500);
@@ -248,7 +153,7 @@ export default function App() {
     let acc = 0;
     let lastT = 0;
     const onWheel = (e) => {
-      if (editingRef.current || e.ctrlKey) return;
+      if (e.ctrlKey) return;
       const sc = e.target.closest && e.target.closest('.m-scroll');
       if (sc && sc.scrollHeight > sc.clientHeight + 4) {
         const atTop = sc.scrollTop <= 0 && e.deltaY < 0;
@@ -273,9 +178,8 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (editingRef.current) return;
       const tag = e.target && e.target.closest ? e.target : null;
-      if (e.key === 'Escape') { setPicker(null); setQrOpen(null); return; }
+      if (e.key === 'Escape') { setQrOpen(null); return; }
       if (e.key === ' ' && tag && tag.closest('a, button, [role="button"]')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
@@ -293,7 +197,7 @@ export default function App() {
     let sy = 0;
     let tracking = false;
     const ts = (e) => {
-      if (editingRef.current || e.touches.length !== 1) return;
+      if (e.touches.length !== 1) return;
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
       tracking = true;
@@ -318,8 +222,8 @@ export default function App() {
     let sy = 0;
     let active = false;
     const down = (e) => {
-      if (editingRef.current || e.button !== 0) return;
-      if (e.target.closest && e.target.closest('a, button, [role="button"], [data-editable], .m-right, .card')) return;
+      if (e.button !== 0) return;
+      if (e.target.closest && e.target.closest('a, button, [role="button"], .m-right, .card')) return;
       sx = e.clientX;
       sy = e.clientY;
       active = true;
@@ -339,67 +243,6 @@ export default function App() {
     return () => { el.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
   }, [step]);
 
-  const pickIcon = (name) => {
-    if (!picker) return;
-    setIcons((ic) => ({ ...ic, [picker]: name }));
-    setPicker(null);
-  };
-
-  const startEdit = () => {
-    setEditing(true);
-    setPicker(null);
-    setQrOpen(null);
-    setHintVisible(false);
-  };
-
-  const saveEdit = () => {
-    try {
-      localStorage.setItem(storageKey(), JSON.stringify({ copy, icons }));
-      showToast('已保存到当前浏览器 · 「导出网页」可下载 HTML');
-    } catch {
-      showToast('保存失败：浏览器本地存储不可用');
-    }
-    setEditing(false);
-    setPicker(null);
-  };
-
-  const resetEdit = () => {
-    const b = baseline();
-    setCopy({ ...b.copy });
-    setIcons({ ...b.icons });
-    setWorkFocus(null);
-    try { localStorage.removeItem(storageKey()); } catch { /* ignore */ }
-    showToast('已恢复初始内容');
-  };
-
-  const exportHtml = () => {
-    const clone = document.documentElement.cloneNode(true);
-    const root = clone.querySelector('#root');
-    if (root) root.innerHTML = '';
-    clone.querySelectorAll('script[data-cw-seed], script[data-cw-boot]').forEach((n) => n.remove());
-    const payload = JSON.stringify({ id: Date.now(), copy, icons }).replace(/</g, '\\u003c');
-    const seed = document.createElement('script');
-    seed.setAttribute('data-cw-seed', '');
-    seed.textContent = `window.__CW_CONTENT__=${payload};`;
-    const head = clone.querySelector('head');
-    const firstScript = head.querySelector('script');
-    if (firstScript) firstScript.before(seed);
-    else head.appendChild(seed);
-    const html = `<!DOCTYPE html>\n${clone.outerHTML}`;
-    const blob = new Blob([`\uFEFF${html}`], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(copy.title || '展览').replace(/[\\/:*?"<>|]/g, '')}-已编辑.html`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    showToast('已导出含当前文字与图标的 HTML 文件');
-  };
-
-  const ctxValue = useMemo(() => ({ editing, copy, setField, icons, openPicker }), [editing, copy, setField, icons, openPicker]);
-
   const slide = SLIDES[index];
   const dirClass = dir > 0 ? 'from-down' : 'from-up';
 
@@ -409,84 +252,84 @@ export default function App() {
         return (
           <>
             <p className="m-kicker">EXHIBITION · 2026—27</p>
-            <T id="title" as="p" className="m-title" />
-            <T id="subtitle" as="p" className="m-sub" multiline />
-            <p className="m-meta"><T id="room" /> · <T id="dates" /></p>
-            <Cta href={LINKS.ticket} slot="intro.ticket" labelId="ticket" />
+            <p className="m-title">{COPY.title}</p>
+            <p className="m-sub">{COPY.subtitle}</p>
+            <p className="m-meta">{COPY.room} · {COPY.dates}</p>
+            <Cta href={LINKS.ticket} slot="intro.ticket" label={COPY.ticket} />
           </>
         );
       case 'curators':
         return (
           <>
-            <T id="curatorsKicker" as="p" className="m-kicker" />
-            <T id="curatorsTitle" as="p" className="m-title" />
-            <T id="curatorsNote" as="p" className="m-sub" multiline />
+            <p className="m-kicker">{COPY.curatorsKicker}</p>
+            <p className="m-title">{COPY.curatorsTitle}</p>
+            <p className="m-sub">{COPY.curatorsNote}</p>
           </>
         );
       case 'organizers':
         return (
           <>
-            <T id="orgKicker" as="p" className="m-kicker" />
-            <T id="orgTitle" as="p" className="m-title" />
-            <T id="orgNote" as="p" className="m-sub" multiline />
+            <p className="m-kicker">{COPY.orgKicker}</p>
+            <p className="m-title">{COPY.orgTitle}</p>
+            <p className="m-sub">{COPY.orgNote}</p>
           </>
         );
       case 'artist':
         return (
           <>
-            <T id="artistKicker" as="p" className="m-kicker" />
-            <T id="artistTitle" as="p" className="m-title" />
-            <T id="artistBio" as="p" className="m-sub" multiline />
+            <p className="m-kicker">{COPY.artistKicker}</p>
+            <p className="m-title">{COPY.artistTitle}</p>
+            <p className="m-sub">{COPY.artistBio}</p>
           </>
         );
       case 'works':
         return (
           <>
-            <T id="worksKicker" as="p" className="m-kicker" />
-            <T id="worksTitle" as="p" className="m-title" />
-            <T id="worksNote" as="p" className="m-sub" multiline />
+            <p className="m-kicker">{COPY.worksKicker}</p>
+            <p className="m-title">{COPY.worksTitle}</p>
+            <p className="m-sub">{COPY.worksNote}</p>
           </>
         );
       case 'visit':
         return (
           <>
-            <T id="visitKicker" as="p" className="m-kicker" />
-            <T id="visitTitle" as="p" className="m-title" />
-            <p className="m-sub m-strong"><T id="dates" /></p>
-            <Cta href={LINKS.ticket} slot="visit.ticket" labelId="ticket" />
-            <p className="m-tiny"><T id="mapNote" /></p>
+            <p className="m-kicker">{COPY.visitKicker}</p>
+            <p className="m-title">{COPY.visitTitle}</p>
+            <p className="m-sub m-strong">{COPY.dates}</p>
+            <Cta href={LINKS.ticket} slot="visit.ticket" label={COPY.ticket} />
+            <p className="m-tiny">{COPY.mapNote}</p>
           </>
         );
       case 'ticket':
         return (
           <>
-            <T id="ticketKicker" as="p" className="m-kicker" />
-            <T id="ticketTitle" as="p" className="m-title" />
-            <T id="ticketNote" as="p" className="m-sub" multiline />
-            <Cta href={LINKS.ticket} slot="ticket.buy" labelId="ticketCta" />
-            <Cta href={LINKS.membership} slot="ticket.card" labelId="ticketCard" ghost />
+            <p className="m-kicker">{COPY.ticketKicker}</p>
+            <p className="m-title">{COPY.ticketTitle}</p>
+            <p className="m-sub">{COPY.ticketNote}</p>
+            <Cta href={LINKS.ticket} slot="ticket.buy" label={COPY.ticketCta} />
+            <Cta href={LINKS.membership} slot="ticket.card" label={COPY.ticketCard} ghost />
           </>
         );
       case 'follow':
         return (
           <>
-            <T id="followKicker" as="p" className="m-kicker" />
-            <T id="followTitle" as="p" className="m-title" />
-            <T id="followNote" as="p" className="m-sub" multiline />
+            <p className="m-kicker">{COPY.followKicker}</p>
+            <p className="m-title">{COPY.followTitle}</p>
+            <p className="m-sub">{COPY.followNote}</p>
           </>
         );
       case 'contact':
         return (
           <>
-            <T id="contactKicker" as="p" className="m-kicker" />
-            <T id="contactTitle" as="p" className="m-title" />
-            <T id="contactEn" as="p" className="m-sub m-en" />
+            <p className="m-kicker">{COPY.contactKicker}</p>
+            <p className="m-title">{COPY.contactTitle}</p>
+            <p className="m-sub m-en">{COPY.contactEn}</p>
             <ul className="m-visit m-visit-sm">
-              <li><SlotIcon slot="contact.address" size={14} /><div><p><T id="address" /></p></div></li>
-              <li><SlotIcon slot="contact.phone" size={14} /><div><p><Ext href="tel:02131011015"><T id="phone" /></Ext></p></div></li>
-              <li><SlotIcon slot="contact.hours" size={14} /><div><p><T id="hours" /></p></div></li>
+              <li><SlotIcon slot="contact.address" size={14} /><div><p>{COPY.address}</p></div></li>
+              <li><SlotIcon slot="contact.phone" size={14} /><div><p><Ext href="tel:02131011015">{COPY.phone}</Ext></p></div></li>
+              <li><SlotIcon slot="contact.hours" size={14} /><div><p>{COPY.hours}</p></div></li>
             </ul>
-            <Cta href={LINKS.source} slot="ticket.source" labelId="sourceLink2" ghost />
+            <Cta href={LINKS.source} slot="ticket.source" label={COPY.sourceLink2} ghost />
           </>
         );
       default:
@@ -500,8 +343,8 @@ export default function App() {
         return (
           <>
             <p className="m-kicker">CONTEXT — 01 / 前言</p>
-            <T id="intro1" as="p" className="m-p" multiline />
-            <T id="intro2" as="p" className="m-p" multiline />
+            <p className="m-p">{COPY.intro1}</p>
+            <p className="m-p">{COPY.intro2}</p>
           </>
         );
       case 'curators':
@@ -511,9 +354,9 @@ export default function App() {
               <li key={c.key}>
                 <span className="m-num">0{i + 1}</span>
                 {c.href ? (
-                  <Ext href={c.href}><T id={c.key} /><ArrowUpRight size={11} className="ico" /></Ext>
+                  <Ext href={c.href}>{COPY[c.key]}<ArrowUpRight size={11} className="ico" /></Ext>
                 ) : (
-                  <span><T id={c.key} /></span>
+                  <span>{COPY[c.key]}</span>
                 )}
               </li>
             ))}
@@ -522,18 +365,18 @@ export default function App() {
       case 'organizers':
         return (
           <ul className="m-list m-roles">
-            <li><span className="m-dot" /><span className="m-role"><T id="org1Role" /></span><Ext href={LINKS.organizerPompidou}><T id="org1" /><ArrowUpRight size={11} className="ico" /></Ext></li>
-            <li><span className="m-dot" /><span className="m-role"><T id="org2Role" /></span><Ext href={LINKS.organizerWestbund}><T id="org2" /><ArrowUpRight size={11} className="ico" /></Ext></li>
-            <li><span className="m-dot" /><span className="m-role"><T id="org3Role" /></span><Ext href={LINKS.project}><T id="org3" /><ArrowUpRight size={11} className="ico" /></Ext></li>
+            <li><span className="m-dot" /><span className="m-role">{COPY.org1Role}</span><Ext href={LINKS.organizerPompidou}>{COPY.org1}<ArrowUpRight size={11} className="ico" /></Ext></li>
+            <li><span className="m-dot" /><span className="m-role">{COPY.org2Role}</span><Ext href={LINKS.organizerWestbund}>{COPY.org2}<ArrowUpRight size={11} className="ico" /></Ext></li>
+            <li><span className="m-dot" /><span className="m-role">{COPY.org3Role}</span><Ext href={LINKS.project}>{COPY.org3}<ArrowUpRight size={11} className="ico" /></Ext></li>
           </ul>
         );
       case 'artist':
         return (
           <ul className="m-list">
-            <li><span className="m-dot" /><T id="artistName" /><span className="m-muted"> · <T id="artistEn" /></span></li>
-            <li><span className="m-dot" /><T id="artistFact1" /></li>
-            <li><span className="m-dot" /><T id="artistFact2" /></li>
-            <li className="m-linkrow"><Ext href={LINKS.artist}><T id="artistLink" /><ArrowUpRight size={11} className="ico" /></Ext></li>
+            <li><span className="m-dot" />{COPY.artistName}<span className="m-muted"> · {COPY.artistEn}</span></li>
+            <li><span className="m-dot" />{COPY.artistFact1}</li>
+            <li><span className="m-dot" />{COPY.artistFact2}</li>
+            <li className="m-linkrow"><Ext href={LINKS.artist}>{COPY.artistLink}<ArrowUpRight size={11} className="ico" /></Ext></li>
           </ul>
         );
       case 'works':
@@ -542,38 +385,36 @@ export default function App() {
             <ul className="m-list m-works">
               {WORKS.map((w, i) => (
                 <li key={w.key}>
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
                     className={`work-row${workFocus === i ? ' is-on' : ''}`}
                     title="点击切换右侧图版"
-                    onClick={() => { if (!editing) setWorkFocus(workFocus === i ? null : i); }}
-                    onKeyDown={(e) => { if (!editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setWorkFocus(workFocus === i ? null : i); } }}
+                    onClick={() => setWorkFocus(workFocus === i ? null : i)}
                   >
                     <span className="work-thumb"><img src={w.img} alt="" draggable={false} /></span>
-                    <span className="work-txt"><b><T id={w.key} /></b><small><T id={w.metaKey} /></small></span>
+                    <span className="work-txt"><b>{COPY[w.key]}</b><small>{COPY[w.metaKey]}</small></span>
                     <span className="work-idx">0{i + 1}</span>
-                  </div>
+                  </button>
                 </li>
               ))}
             </ul>
-            <p className="m-tiny"><T id="worksCredit" /></p>
+            <p className="m-tiny">{COPY.worksCredit}</p>
           </>
         );
       case 'visit':
         return (
           <>
             <ul className="m-visit">
-              <li><SlotIcon slot="visit.dates" size={14} /><div><span className="v-label"><T id="datesLabel" /></span><p><T id="dates" /></p></div></li>
-              <li><SlotIcon slot="visit.hours" size={14} /><div><span className="v-label"><T id="hoursLabel" /></span><p><T id="hours" /> · <T id="closed" /></p></div></li>
-              <li><SlotIcon slot="visit.address" size={14} /><div><span className="v-label"><T id="addressLabel" /></span><p><T id="address" /></p></div></li>
-              <li><SlotIcon slot="visit.phone" size={14} /><div><span className="v-label"><T id="phoneLabel" /></span><p><Ext href="tel:02131011015"><T id="phone" /></Ext></p></div></li>
+              <li><SlotIcon slot="visit.dates" size={14} /><div><span className="v-label">{COPY.datesLabel}</span><p>{COPY.dates}</p></div></li>
+              <li><SlotIcon slot="visit.hours" size={14} /><div><span className="v-label">{COPY.hoursLabel}</span><p>{COPY.hours} · {COPY.closed}</p></div></li>
+              <li><SlotIcon slot="visit.address" size={14} /><div><span className="v-label">{COPY.addressLabel}</span><p>{COPY.address}</p></div></li>
+              <li><SlotIcon slot="visit.phone" size={14} /><div><span className="v-label">{COPY.phoneLabel}</span><p><Ext href="tel:02131011015">{COPY.phone}</Ext></p></div></li>
             </ul>
             <div className="chapters">
-              <p className="m-kicker"><T id="chaptersTitle" /></p>
+              <p className="m-kicker">{COPY.chaptersTitle}</p>
               <ol>
                 {CHAPTER_KEYS.map((k, i) => (
-                  <li key={k}><i>0{i + 1}</i><T id={k} /></li>
+                  <li key={k}><i>0{i + 1}</i>{COPY[k]}</li>
                 ))}
               </ol>
             </div>
@@ -585,21 +426,21 @@ export default function App() {
             <li>
               <Ext href={LINKS.ticket} className="link-row">
                 <SlotIcon slot="ticket.buy" size={15} />
-                <span className="link-txt"><b><T id="ticketBuy" /></b><small><T id="ticketBuyNote" /></small></span>
+                <span className="link-txt"><b>{COPY.ticketBuy}</b><small>{COPY.ticketBuyNote}</small></span>
                 <ArrowUpRight size={12} className="ico" />
               </Ext>
             </li>
             <li>
               <Ext href={LINKS.membership} className="link-row">
                 <SlotIcon slot="ticket.card" size={15} />
-                <span className="link-txt"><b><T id="ticketCard" /></b><small><T id="ticketCardNote" /></small></span>
+                <span className="link-txt"><b>{COPY.ticketCard}</b><small>{COPY.ticketCardNote}</small></span>
                 <ArrowUpRight size={12} className="ico" />
               </Ext>
             </li>
             <li>
               <Ext href={LINKS.source} className="link-row">
                 <SlotIcon slot="ticket.source" size={15} />
-                <span className="link-txt"><b><T id="ticketSource" /></b><small><T id="ticketSourceNote" /></small></span>
+                <span className="link-txt"><b>{COPY.ticketSource}</b><small>{COPY.ticketSourceNote}</small></span>
                 <ArrowUpRight size={12} className="ico" />
               </Ext>
             </li>
@@ -611,21 +452,19 @@ export default function App() {
             {SOCIALS.map((soc) => (
               <li key={soc.id}>
                 {soc.qr ? (
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
                     className={`soc-row${qrOpen === soc.qr ? ' is-on' : ''}`}
-                    onClick={() => { if (!editing) setQrOpen(qrOpen === soc.qr ? null : soc.qr); }}
-                    onKeyDown={(e) => { if (!editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setQrOpen(qrOpen === soc.qr ? null : soc.qr); } }}
+                    onClick={() => setQrOpen(qrOpen === soc.qr ? null : soc.qr)}
                   >
                     <SlotIcon slot={soc.slot} size={15} />
-                    <span className="soc-name"><T id={soc.labelKey} /></span>
+                    <span className="soc-name">{COPY[soc.labelKey]}</span>
                     <QrCode size={11} className="ico ico-end" />
-                  </div>
+                  </button>
                 ) : (
                   <Ext href={soc.href} className="soc-row">
                     <SlotIcon slot={soc.slot} size={15} />
-                    <span className="soc-name"><T id={soc.labelKey} /></span>
+                    <span className="soc-name">{COPY[soc.labelKey]}</span>
                     <ArrowUpRight size={12} className="ico ico-end" />
                   </Ext>
                 )}
@@ -636,17 +475,17 @@ export default function App() {
       case 'contact':
         return (
           <>
-            <p className="m-kicker"><T id="navTitle" /></p>
+            <p className="m-kicker">{COPY.navTitle}</p>
             <div className="nav-grid">
               {SITE_LINKS.map(([key, href]) => (
-                <Ext key={key} href={href} className="nav-link"><T id={key} /><ArrowUpRight size={10} className="ico" /></Ext>
+                <Ext key={key} href={href} className="nav-link">{COPY[key]}<ArrowUpRight size={10} className="ico" /></Ext>
               ))}
             </div>
             <div className="imprint">
-              <p><T id="copyright" /></p>
-              <p><Ext href={LINKS.icp}><T id="icp" /></Ext></p>
-              <p><Ext href={LINKS.como}><T id="credit" /></Ext></p>
-              <p><T id="rebuilt" /></p>
+              <p>{COPY.copyright}</p>
+              <p><Ext href={LINKS.icp}>{COPY.icp}</Ext></p>
+              <p><Ext href={LINKS.como}>{COPY.credit}</Ext></p>
+              <p>{COPY.rebuilt}</p>
             </div>
           </>
         );
@@ -656,190 +495,142 @@ export default function App() {
   };
 
   return (
-    <Ctx.Provider value={ctxValue}>
-      <div className={`site${editing ? ' is-editing' : ''}`} ref={rootRef}>
-        <div className="fx" aria-hidden="true">
-          <div className="fx-binary">
-            {BINARY_COLS.map((c, i) => (
-              <div className="fx-col" key={i} style={{ '--dur': `${c.dur}s`, '--delay': `${c.delay}s` }}>
-                <pre>{c.text}{c.text}</pre>
-              </div>
+    <div className="site" ref={rootRef}>
+      <div className="fx" aria-hidden="true">
+        <div className="fx-binary">
+          {BINARY_COLS.map((c, i) => (
+            <div className="fx-col" key={i} style={{ '--dur': `${c.dur}s`, '--delay': `${c.delay}s` }}>
+              <pre>{c.text}{c.text}</pre>
+            </div>
+          ))}
+        </div>
+        <div className="fx-scan" />
+        <div className="fx-grain" />
+      </div>
+
+      <header className="topbar">
+        <a className="brand" href={LINKS.home} target="_blank" rel="noreferrer">
+          <span className="brand-mark">W</span>
+          <span className="brand-txt">{COPY.brand}</span>
+        </a>
+        <div className="top-mid">{COPY.topPath}</div>
+        <div className="top-right">
+          <Ext href={LINKS.source} className="top-link">{COPY.sourceLink}<ArrowUpRight size={11} className="ico" /></Ext>
+        </div>
+      </header>
+
+      <main className="stage" ref={stageRef}>
+        <div className="stage-meta" aria-hidden="true">
+          <span>EXHIBITION · 2026—27</span>
+          <span>{slide.fig} / {String(total).padStart(2, '0')} · {slide.latin}</span>
+          <span>西岸美术馆 · 展厅 3</span>
+        </div>
+        <div className="hairline" aria-hidden="true" />
+
+        <div className={`glyph-layer ${dirClass}`} key={slide.id} aria-hidden="true">
+          <div className={`glyph len-${slide.glyph.length}`}>
+            {slide.glyph.split('').map((ch, i) => (
+              <span key={i} className={`glyph-ch${i % 2 ? ' is-outline' : ' is-solid'}`} style={{ '--i': i }}>{ch}</span>
             ))}
           </div>
-          <div className="fx-scan" />
-          <div className="fx-grain" />
         </div>
 
-        <header className="topbar">
-          <a className="brand" href={LINKS.home} target="_blank" rel="noreferrer" onClick={(e) => { if (editing) e.preventDefault(); }}>
-            <span className="brand-mark">W</span>
-            <T id="brand" className="brand-txt" />
-          </a>
-          <div className="top-mid"><T id="topPath" /></div>
-          <div className="top-right">
-            <Ext href={LINKS.source} className="top-link"><T id="sourceLink" /><ArrowUpRight size={11} className="ico" /></Ext>
-            <button type="button" className="edit-btn" onClick={() => (editing ? saveEdit() : startEdit())}>
-              {editing ? <><Save size={13} /> 保存编辑</> : <><Pencil size={13} /> 编辑页面</>}
-            </button>
+        <div className="deck-wrap">
+          <div className="deck">
+            {SLIDES.map((s, i) => {
+              const d = circularDelta(i, index, total);
+              const ad = Math.abs(d);
+              const isActive = d === 0;
+              const isWorks = s.id === 'works';
+              const focused = isWorks && workFocus != null;
+              const imgSrc = focused ? WORKS[workFocus].img : s.img;
+              const cap = focused ? `FIG. 05.${workFocus + 1} / ${COPY[WORKS[workFocus].key]}` : s.caption;
+              const alt = focused ? `${COPY[WORKS[workFocus].key]} — ${COPY[WORKS[workFocus].metaKey]}` : cap;
+              return (
+                <figure
+                  key={s.id}
+                  className={`card${isActive ? ' is-active' : ''}${s.paper ? ' is-paper' : ''}${isWorks ? ' is-works' : ''}`}
+                  style={cardStyle(d)}
+                  aria-hidden={ad > 1 ? 'true' : undefined}
+                  onClick={() => {
+                    if (ad === 1) step(d);
+                    else if (isActive && focused) setWorkFocus(null);
+                  }}
+                >
+                  <div className="print">
+                    <div className="print-media">
+                      <img key={focused ? `work-${workFocus}` : s.id} src={imgSrc} alt={alt} draggable={false} />
+                    </div>
+                    <figcaption className="print-cap">
+                      <span>{cap}</span>
+                      <span>{s.fig}/{String(total).padStart(2, '0')}</span>
+                    </figcaption>
+                  </div>
+                </figure>
+              );
+            })}
           </div>
-        </header>
+        </div>
 
-        {editing && (
-          <div className="editbar" role="status">
-            <span className="editbar-dot" />
-            <span className="editbar-text">编辑模式：点击文字直接修改 · 点击图标可更换</span>
-            <button type="button" className="editbar-btn" onClick={exportHtml}><Download size={12} /> 导出网页</button>
-            <button type="button" className="editbar-btn" onClick={resetEdit}><RotateCcw size={12} /> 恢复初始</button>
-            <button type="button" className="editbar-btn" onClick={() => { setEditing(false); setPicker(null); }}><X size={12} /> 退出</button>
+        <div className={`meta-dock m-scroll ${dirClass}`}>
+          <aside className={`meta m-left meta-in ${dirClass}`} key={`l-${slide.id}`}>{renderLeft()}</aside>
+          <aside className={`meta m-right meta-in ${dirClass}`} key={`r-${slide.id}`}>{renderRight()}</aside>
+        </div>
+
+        {slide.id === 'follow' && qrOpen && (
+          <div className="qr-pop" role="dialog" aria-label="二维码">
+            <img src={qrOpen === 'wechat' ? IMAGES.qrWechat : IMAGES.qrMini} alt={qrOpen === 'wechat' ? COPY.followWechat : COPY.followMini} />
+            <p>{qrOpen === 'wechat' ? COPY.qrWechatNote : COPY.qrMiniNote}</p>
+            <button type="button" aria-label="关闭二维码" onClick={() => setQrOpen(null)}><X size={12} /></button>
           </div>
         )}
 
-        <main className="stage" ref={stageRef}>
-          <div className="stage-meta" aria-hidden="true">
-            <span>EXHIBITION · 2026—27</span>
-            <span>{slide.fig} / {String(total).padStart(2, '0')} · {slide.latin}</span>
-            <span>西岸美术馆 · 展厅 3</span>
-          </div>
-          <div className="hairline" aria-hidden="true" />
+        <div className="pager">
+          <button type="button" onClick={() => step(-1)} aria-label="上一章节"><ChevronUp size={16} /></button>
+          <div className="pager-count"><b>{slide.fig}</b><span>/{String(total).padStart(2, '0')}</span></div>
+          <div className="pager-bar" aria-hidden="true"><i style={{ height: `${((index + 1) / total) * 100}%` }} /></div>
+          <button type="button" onClick={() => step(1)} aria-label="下一章节"><ChevronDown size={16} /></button>
+        </div>
 
-          <div className={`glyph-layer ${dirClass}`} key={slide.id} aria-hidden="true">
-            <div className={`glyph len-${slide.glyph.length}`}>
-              {slide.glyph.split('').map((ch, i) => (
-                <span key={i} className={`glyph-ch${i % 2 ? ' is-outline' : ' is-solid'}`} style={{ '--i': i }}>{ch}</span>
-              ))}
-            </div>
-          </div>
+        {hintVisible && <div className="hint"><span className="hint-dot" /><span>{COPY.hint}</span></div>}
+      </main>
 
-          <div className="deck-wrap">
-            <div className="deck">
-              {SLIDES.map((s, i) => {
-                const d = circularDelta(i, index, total);
-                const ad = Math.abs(d);
-                const isActive = d === 0;
-                const isWorks = s.id === 'works';
-                const focused = isWorks && workFocus != null;
-                const imgSrc = focused ? WORKS[workFocus].img : s.img;
-                const cap = focused ? `FIG. 05.${workFocus + 1} / ${copy[WORKS[workFocus].key]}` : s.caption;
-                const alt = focused ? `${copy[WORKS[workFocus].key]} — ${copy[WORKS[workFocus].metaKey]}` : cap;
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1, 2, 3].map((k) => (
+            <span className="ticker-item" key={k}>{COPY.marquee}</span>
+          ))}
+        </div>
+      </div>
+
+      <footer className="sheet" aria-label="章节索引">
+        {COLUMNS.map((col) => (
+          <section className={`col col-${col.id}`} key={col.id}>
+            <header className="col-head">
+              <b>{COPY[col.enKey]}</b>
+              <span>{COPY[col.labelKey]}</span>
+            </header>
+            <div className="col-chips">
+              {col.slideIds.map((sid) => {
+                const i = SLIDES.findIndex((s) => s.id === sid);
+                const s = SLIDES[i];
+                const active = index === i;
                 return (
-                  <figure
-                    key={s.id}
-                    className={`card${isActive ? ' is-active' : ''}${s.paper ? ' is-paper' : ''}${isWorks ? ' is-works' : ''}`}
-                    style={cardStyle(d)}
-                    aria-hidden={ad > 1 ? 'true' : undefined}
-                    onClick={() => {
-                      if (editing) return;
-                      if (ad === 1) step(d);
-                      else if (isActive && focused) setWorkFocus(null);
-                    }}
+                  <button
+                    key={sid}
+                    type="button"
+                    aria-pressed={active}
+                    className={`chip${active ? ' is-active' : ''}${sid === 'contact' ? ' chip-pin' : ''}`}
+                    onClick={() => goTo(i)}
                   >
-                    <div className="print">
-                      <div className="print-media">
-                        <img key={focused ? `work-${workFocus}` : s.id} src={imgSrc} alt={alt} draggable={false} />
-                      </div>
-                      <figcaption className="print-cap">
-                        <span>{cap}</span>
-                        <span>{s.fig}/{String(total).padStart(2, '0')}</span>
-                      </figcaption>
-                    </div>
-                  </figure>
+                    {COPY[s.chipKey]}
+                  </button>
                 );
               })}
             </div>
-          </div>
-
-          <div className="meta-dock m-scroll">
-            <aside className={`meta m-left meta-in ${dirClass}`} key={`l-${slide.id}`}>{renderLeft()}</aside>
-            <aside className={`meta m-right meta-in ${dirClass}`} key={`r-${slide.id}`}>{renderRight()}</aside>
-          </div>
-
-          {slide.id === 'follow' && qrOpen && (
-            <div className="qr-pop" role="dialog" aria-label="二维码">
-              <img src={qrOpen === 'wechat' ? IMAGES.qrWechat : IMAGES.qrMini} alt={qrOpen === 'wechat' ? copy.followWechat : copy.followMini} />
-              <p><T id={qrOpen === 'wechat' ? 'qrWechatNote' : 'qrMiniNote'} /></p>
-              <button type="button" aria-label="关闭二维码" onClick={() => setQrOpen(null)}><X size={12} /></button>
-            </div>
-          )}
-
-          <div className="pager">
-            <button type="button" onClick={() => step(-1)} aria-label="上一章节"><ChevronUp size={16} /></button>
-            <div className="pager-count"><b>{slide.fig}</b><span>/{String(total).padStart(2, '0')}</span></div>
-            <div className="pager-bar" aria-hidden="true"><i style={{ height: `${((index + 1) / total) * 100}%` }} /></div>
-            <button type="button" onClick={() => step(1)} aria-label="下一章节"><ChevronDown size={16} /></button>
-          </div>
-
-          {hintVisible && !editing && <div className="hint"><span className="hint-dot" /><T id="hint" /></div>}
-        </main>
-
-        <div className="ticker" aria-hidden="true">
-          <div className="ticker-track">
-            {[0, 1, 2, 3].map((k) => (
-              <span className="ticker-item" key={k}><T id="marquee" /></span>
-            ))}
-          </div>
-        </div>
-
-        <footer className="sheet" aria-label="章节索引">
-          {COLUMNS.map((col) => (
-            <section className={`col col-${col.id}`} key={col.id}>
-              <header className="col-head">
-                <b><T id={col.enKey} /></b>
-                <span><T id={col.labelKey} /></span>
-              </header>
-              <div className="col-chips">
-                {col.slideIds.map((sid) => {
-                  const i = SLIDES.findIndex((s) => s.id === sid);
-                  const s = SLIDES[i];
-                  const active = index === i;
-                  return (
-                    <div
-                      key={sid}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={active}
-                      className={`chip${active ? ' is-active' : ''}${sid === 'contact' ? ' chip-pin' : ''}`}
-                      onClick={() => { if (!editing) goTo(i); }}
-                      onKeyDown={(e) => {
-                        if (editing) return;
-                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i); }
-                      }}
-                    >
-                      <T id={s.chipKey} />
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </footer>
-
-        {picker && (
-          <div className="picker-layer" onClick={() => setPicker(null)}>
-            <div className="picker" role="dialog" aria-label="选择图标" onClick={(e) => e.stopPropagation()}>
-              <header>
-                <b>选择图标</b>
-                <span>{picker}</span>
-                <button type="button" aria-label="关闭" onClick={() => setPicker(null)}><X size={14} /></button>
-              </header>
-              <div className="picker-grid">
-                {ICON_NAMES.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    title={name}
-                    className={`picker-item${icons[picker] === name ? ' is-on' : ''}`}
-                    onClick={() => pickIcon(name)}
-                  >
-                    <ItemIcon name={name} size={18} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {toast && <div className="toast" role="status">{toast}</div>}
-      </div>
-    </Ctx.Provider>
+          </section>
+        ))}
+      </footer>
+    </div>
   );
 }
