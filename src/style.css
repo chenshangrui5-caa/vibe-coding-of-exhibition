@@ -251,6 +251,22 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .m-linkrow .ext { display: inline-flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 
 .m-works { gap: 4px; }
+.work-summary { display: flex; flex-direction: column; gap: 8px; }
+.work-open { align-self: flex-start; border: 1px solid var(--line); background: transparent; color: var(--paper); padding: 8px 11px; font: 10px var(--font-mono); cursor: pointer; transition: .2s; }
+.work-open:hover { background: var(--paper); color: var(--ink); }
+.work-immersion { position: fixed; inset: 0; z-index: 120; display: none; grid-template-columns: minmax(0,1.35fr) minmax(280px,.65fr); align-items: center; gap: clamp(24px,5vw,80px); padding: 8vh 8vw; background: rgba(8,8,8,.97); color: var(--paper); }
+.work-immersion.is-open { display: grid; animation: immersion-in .3s ease-out both; }
+.immersion-art { height: min(78vh,820px); display: grid; place-items: center; background: #171715; }
+.immersion-art img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+.immersion-copy { max-width:520px; }
+.immersion-index { font:10px var(--font-mono); letter-spacing:.16em; color:var(--green); }
+.immersion-copy h2 { font:600 clamp(34px,5vw,72px)/1.1 var(--font-serif); letter-spacing:-.06em; margin:22px 0 12px; }
+.immersion-credit { font:11px var(--font-mono); color:var(--dim); }
+.immersion-description { margin-top:34px; max-width:430px; font-size:clamp(14px,1.25vw,18px); line-height:2; color:#d1d0ca; }
+.immersion-close { position:absolute; top:24px; right:28px; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; color:var(--paper); background:transparent; font-size:24px; cursor:pointer; }
+.immersion-close:hover { color:var(--ink); background:var(--paper); }
+@keyframes immersion-in { from {opacity:0} to {opacity:1} }
+@media(max-width:700px) { .work-immersion,.work-immersion.is-open { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; padding:56px 6vw 7vh; gap:20px; overflow:auto; } .immersion-art { height:50vh; min-height:240px; } .immersion-copy h2 { margin:10px 0; } .immersion-description { margin-top:14px; } .immersion-close { top:10px; right:12px; } }
 .work-row {
   display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px 6px 4px 4px;
   border: 1px solid transparent; cursor: pointer; text-align: left;
