@@ -1054,11 +1054,12 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
   function cardStyle(el, d) {
     var ad = Math.min(Math.abs(d), 4);
-    var y = d === 0 ? 0 : (d > 0 ? 64 : -64);
-    var z = -ad * 150;
-    var rx = -d * 36;
-    var sc = ad === 0 ? 1 : Math.max(0.74, 1 - ad * 0.12);
-    el.style.transform = 'translate(-50%, -50%) translate3d(0, ' + y + '%, ' + z + 'px) rotateX(' + rx + 'deg) scale(' + sc + ')';
+    var y = d * window.innerHeight * (window.innerWidth < 700 ? .48 : .58);
+    var x = d === 0 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 2) * 18;
+    var z = -ad * 105;
+    var rx = -d * 19;
+    var sc = ad === 0 ? 1 : Math.max(0.78, 1 - ad * 0.075);
+    el.style.transform = 'translate(-50%, -50%) translate3d(' + x + 'px, ' + y + 'px, ' + z + 'px) rotateX(' + rx + 'deg) scale(' + sc + ')';
     el.style.opacity = ad === 0 ? '1' : (ad === 1 ? '0.66' : '0');
     el.style.zIndex = String(30 - ad);
     el.style.pointerEvents = ad <= 1 ? 'auto' : 'none';
@@ -1180,12 +1181,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     b.addEventListener('click', function () { step(Number(b.getAttribute('data-step'))); });
   });
 
-  /* 卡片堆：点击相邻卡片（上一张 / 下一张）翻页；作品章节点击当前卡片恢复默认图版 */
+  /* 卡片堆：相邻卡片翻页；当前作品图打开沉浸式介绍 */
   cards.forEach(function (c, i) {
     c.addEventListener('click', function () {
       var d = circularDelta(i, index);
       if (d === 1 || d === -1) step(d);
-      else if (d === 0 && i === 4 && focusIdx !== null) clearFocus();
+      else if (d === 0 && i >= 2) openImmersion(i - 2);
+      else if (d === 0 && i === 1 && focusIdx !== null) clearFocus();
     });
   });
 
