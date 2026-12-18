@@ -518,10 +518,11 @@
   }
   requestAnimationFrame(drawCodeMatrix);
 
-  /* ---------- 鼠标粒子轨迹 ---------- */
+  /* ---------- CLI 符号轨迹 ---------- */
   var particleCanvas = document.getElementById('fxParticles');
   var particleCtx = particleCanvas.getContext('2d');
   var particles = [];
+  var cliSymbols = ['>', '$', '#', '|', '/', '_', ':', ';', '{', '}', '*', '+'];
   function resizeParticles() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     particleCanvas.width = Math.round(window.innerWidth * dpr);
@@ -532,13 +533,14 @@
   window.addEventListener('resize', resizeParticles);
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;
-    for (var pi = 0; pi < 3; pi += 1) particles.push({
+    for (var pi = 0; pi < 2; pi += 1) particles.push({
       x: e.clientX + (Math.random() - .5) * 12,
       y: e.clientY + (Math.random() - .5) * 12,
       vx: (Math.random() - .5) * 1.5,
       vy: (Math.random() - .5) * 1.5,
       life: 1,
-      radius: 1 + Math.random() * 2.4
+      symbol: cliSymbols[Math.floor(Math.random() * cliSymbols.length)],
+      size: 7 + Math.random() * 4
     });
     if (particles.length > 180) particles.splice(0, particles.length - 180);
   });
@@ -547,11 +549,13 @@
     particles = particles.filter(function (p) { return p.life > .02; });
     particles.forEach(function (p) {
       p.x += p.vx; p.y += p.vy; p.life *= .965;
-      particleCtx.beginPath();
-      particleCtx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
-      particleCtx.fillStyle = 'rgba(125,255,158,' + (p.life * .78) + ')';
-      particleCtx.fill();
+      particleCtx.font = 'bold ' + Math.max(4, p.size * p.life) + 'px monospace';
+      particleCtx.fillStyle = 'rgba(112,255,218,' + (p.life * .9) + ')';
+      particleCtx.shadowColor = '#61ffe0';
+      particleCtx.shadowBlur = 5 * p.life;
+      particleCtx.fillText(p.symbol, p.x, p.y);
     });
+    particleCtx.shadowBlur = 0;
     requestAnimationFrame(drawParticles);
   }
   drawParticles();
