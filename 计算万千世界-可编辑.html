@@ -610,7 +610,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       <!-- 01 前言 -->
       <div class="glyph len-4 glyph-set is-on" data-fig="01" data-latin="COMPUTER WORLDS"><span class="glyph-ch is-solid" style="--i:0">万</span><span class="glyph-ch is-outline" style="--i:1">千</span><span class="glyph-ch is-solid" style="--i:2">世</span><span class="glyph-ch is-outline" style="--i:3">界</span></div>
       <!-- 02 策展 -->
-      <div class="glyph len-2 glyph-set" data-fig="02" data-latin="CURATORS"><span class="glyph-ch is-solid" style="--i:0">策</span><span class="glyph-ch is-outline" style="--i:1">展</span></div>
       <!-- 03 机构 -->
       <!-- 04 艺术家（内容已移除，保留章节索引） -->
       <div class="glyph-set is-blank" data-fig="04" data-latin="ARTIST"></div>
@@ -628,24 +627,18 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         <figure class="card is-active" data-card="0" style="transform: translate(-50%, -50%); opacity: 1; z-index: 30">
           <div class="print">
             <div class="print-media"><img data-img="key" alt="KEY VISUAL / 主视觉" draggable="false"></div>
-            <figcaption class="print-cap"><span>KEY VISUAL / 主视觉</span><span>01/03</span></figcaption>
+            <figcaption class="print-cap"><span>KEY VISUAL / 主视觉</span><span>01/02</span></figcaption>
           </div>
         </figure>
 
         <!-- 02 策展 -->
-        <figure class="card" data-card="1">
-          <div class="print">
-            <div class="print-media"><img data-img="w2" alt="FIG. 02 / CURATORS" draggable="false"></div>
-            <figcaption class="print-cap"><span>FIG. 02 / CURATORS</span><span>02/03</span></figcaption>
-          </div>
-        </figure>
 
         <!-- 03 机构 -->
 
         <!-- 04 艺术家 -->
 
         <!-- 05 作品索引（点击右侧条目可切换这张卡片的图片与图注） -->
-        <figure class="card is-works" data-card="2">
+        <figure class="card is-works" data-card="1">
           <div class="print">
             <div class="print-media"><img id="worksImg" data-img="key" alt="主视觉作品索引" draggable="false"></div>
             <figcaption class="print-cap"><span id="worksCap">FIG. 05 / WORKS INDEX</span><span>05/05</span></figcaption>
@@ -676,18 +669,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       </aside>
 
       <!-- 02 策展 · 左 -->
-      <aside class="meta m-left meta-in slide-panel" data-panel="1">
-        <p class="m-kicker">策展团队 · CURATORS</p>
-        <p class="m-title">策展团队</p>
-        <p class="m-sub">以下策展人名单据原展览页信息整理。</p>
-      </aside>
 
       <!-- 03 机构 · 左 -->
 
       <!-- 04 艺术家 · 左 -->
 
       <!-- 05 作品 · 左 -->
-      <aside class="meta m-left meta-in slide-panel" data-panel="2">
+      <aside class="meta m-left meta-in slide-panel" data-panel="1">
         <p class="m-kicker">作品索引 · WORKS</p>
         <p class="m-title">主视觉作品</p>
         <p class="m-sub">以下作品与版权信息整理自原展览页主视觉；点击条目可切换图版。</p>
@@ -711,33 +699,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       </aside>
 
       <!-- 02 策展 · 右 -->
-      <aside class="meta m-right meta-in slide-panel" data-panel="1">
-        <ul class="m-list">
-          <li>
-            <span class="m-num">01</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/1702-party" target="_blank" rel="noreferrer">卡米尔·朗格卢瓦<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-          <li>
-            <span class="m-num">02</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/1703-party" target="_blank" rel="noreferrer">奥利维耶·泽图恩<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-          <li>
-            <span class="m-num">03</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/1790-party" target="_blank" rel="noreferrer">亚伦·S.·戴维森与梅丽莎·杜宾<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-          <li>
-            <span class="m-num">04</span>
-            <span>菲利普·贝蒂内利</span>
-          </li>
-        </ul>
-      </aside>
 
       <!-- 03 机构 · 右 -->
 
       <!-- 04 艺术家 · 右 -->
 
       <!-- 05 作品 · 右（点击条目切换卡片图版；data-work 对应底部 IMG 表的图片键） -->
-      <aside class="meta m-right meta-in slide-panel" data-panel="2">
+      <aside class="meta m-right meta-in slide-panel" data-panel="1">
         <ul class="m-list m-works">
           <li>
             <button type="button" class="work-row" data-work="w2" data-idx="1" title="点击切换右侧图版">
@@ -848,7 +816,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 (function () {
   'use strict';
 
-  var N = 3;
+  var N = 2;
   var site = document.getElementById('site');
   var stage = document.getElementById('stage');
   var glyphLayer = document.getElementById('glyphLayer');
@@ -996,7 +964,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     if (pagerFig) pagerFig.textContent = fig;
     if (pagerBar) pagerBar.style.height = ((index + 1) / N * 100) + '%';
 
-    if (index !== 2) clearFocus();
+    if (index !== 1) clearFocus();
     closeQr();
   }
 
