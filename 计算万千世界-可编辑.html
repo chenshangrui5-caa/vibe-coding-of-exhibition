@@ -612,7 +612,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       <!-- 02 策展 -->
       <div class="glyph len-2 glyph-set" data-fig="02" data-latin="CURATORS"><span class="glyph-ch is-solid" style="--i:0">策</span><span class="glyph-ch is-outline" style="--i:1">展</span></div>
       <!-- 03 机构 -->
-      <div class="glyph-set is-blank" data-fig="03" data-latin="ORGANIZERS"></div>
       <!-- 04 艺术家（内容已移除，保留章节索引） -->
       <div class="glyph-set is-blank" data-fig="04" data-latin="ARTIST"></div>
       <!-- 05 作品 -->
@@ -629,7 +628,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         <figure class="card is-active" data-card="0" style="transform: translate(-50%, -50%); opacity: 1; z-index: 30">
           <div class="print">
             <div class="print-media"><img data-img="key" alt="KEY VISUAL / 主视觉" draggable="false"></div>
-            <figcaption class="print-cap"><span>KEY VISUAL / 主视觉</span><span>01/04</span></figcaption>
+            <figcaption class="print-cap"><span>KEY VISUAL / 主视觉</span><span>01/03</span></figcaption>
           </div>
         </figure>
 
@@ -637,22 +636,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         <figure class="card" data-card="1">
           <div class="print">
             <div class="print-media"><img data-img="w2" alt="FIG. 02 / CURATORS" draggable="false"></div>
-            <figcaption class="print-cap"><span>FIG. 02 / CURATORS</span><span>02/04</span></figcaption>
+            <figcaption class="print-cap"><span>FIG. 02 / CURATORS</span><span>02/03</span></figcaption>
           </div>
         </figure>
 
         <!-- 03 机构 -->
-        <figure class="card" data-card="2">
-          <div class="print">
-            <div class="print-media"><img data-img="w5" alt="FIG. 03 / ORGANIZERS" draggable="false"></div>
-            <figcaption class="print-cap"><span>FIG. 03 / ORGANIZERS</span><span>03/04</span></figcaption>
-          </div>
-        </figure>
 
         <!-- 04 艺术家 -->
 
         <!-- 05 作品索引（点击右侧条目可切换这张卡片的图片与图注） -->
-        <figure class="card is-works" data-card="3">
+        <figure class="card is-works" data-card="2">
           <div class="print">
             <div class="print-media"><img id="worksImg" data-img="key" alt="主视觉作品索引" draggable="false"></div>
             <figcaption class="print-cap"><span id="worksCap">FIG. 05 / WORKS INDEX</span><span>05/05</span></figcaption>
@@ -691,16 +684,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       </aside>
 
       <!-- 03 机构 · 左 -->
-      <aside class="meta m-left meta-in slide-panel" data-panel="2">
-        <p class="m-kicker">主办机构 · ORGANIZERS</p>
-        <p class="m-title">西岸美术馆 × 蓬皮杜中心</p>
-        <p class="m-sub">“西岸美术馆与蓬皮杜中心五年展陈合作项目”特展单元，由两家机构联合主办。</p>
-      </aside>
 
       <!-- 04 艺术家 · 左 -->
 
       <!-- 05 作品 · 左 -->
-      <aside class="meta m-left meta-in slide-panel" data-panel="3">
+      <aside class="meta m-left meta-in slide-panel" data-panel="2">
         <p class="m-kicker">作品索引 · WORKS</p>
         <p class="m-title">主视觉作品</p>
         <p class="m-sub">以下作品与版权信息整理自原展览页主视觉；点击条目可切换图版。</p>
@@ -746,30 +734,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       </aside>
 
       <!-- 03 机构 · 右 -->
-      <aside class="meta m-right meta-in slide-panel" data-panel="2">
-        <ul class="m-list m-roles">
-          <li>
-            <span class="m-dot"></span>
-            <span class="m-role">主办</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/152-party" target="_blank" rel="noreferrer">蓬皮杜中心<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-          <li>
-            <span class="m-dot"></span>
-            <span class="m-role">主办</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/151-party" target="_blank" rel="noreferrer">西岸美术馆<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-          <li>
-            <span class="m-dot"></span>
-            <span class="m-role">合作项目</span>
-            <a class="ext" href="https://wbmshanghai.com/zh-hans/page/Centre-Pompidou-x-West-Bund-Museum-Project" target="_blank" rel="noreferrer">五年展陈合作项目<svg class="ico" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowUpRight"/></svg></a>
-          </li>
-        </ul>
-      </aside>
 
       <!-- 04 艺术家 · 右 -->
 
       <!-- 05 作品 · 右（点击条目切换卡片图版；data-work 对应底部 IMG 表的图片键） -->
-      <aside class="meta m-right meta-in slide-panel" data-panel="3">
+      <aside class="meta m-right meta-in slide-panel" data-panel="2">
         <ul class="m-list m-works">
           <li>
             <button type="button" class="work-row" data-work="w2" data-idx="1" title="点击切换右侧图版">
@@ -880,7 +849,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 (function () {
   'use strict';
 
-  var N = 4;
+  var N = 3;
   var site = document.getElementById('site');
   var stage = document.getElementById('stage');
   var glyphLayer = document.getElementById('glyphLayer');
@@ -1028,7 +997,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
     if (pagerFig) pagerFig.textContent = fig;
     if (pagerBar) pagerBar.style.height = ((index + 1) / N * 100) + '%';
 
-    if (index !== 3) clearFocus();
+    if (index !== 2) clearFocus();
     closeQr();
   }
 
