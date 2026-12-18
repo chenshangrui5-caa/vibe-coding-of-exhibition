@@ -184,6 +184,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .glyph-ch.is-outline { color: transparent; -webkit-text-stroke: clamp(1.4px, 0.26vw, 3px) var(--ink); }
 .from-down .glyph-ch { --from: 36%; }
 .from-up .glyph-ch { --from: -36%; }
+.site.is-idle .glyph-set.is-on .glyph-ch { animation: glyphIdle 6s ease-in-out infinite; animation-delay: calc(var(--i) * 130ms); }
+@keyframes glyphIdle {
+  0%, 100% { transform: translateY(var(--ty, 0%)) rotate(var(--r, 0deg)); filter: none; }
+  47% { transform: translateY(calc(var(--ty, 0%) - 4px)) rotate(var(--r, 0deg)); }
+  49% { transform: translate(2px, calc(var(--ty, 0%) - 3px)) skewX(1deg); filter: drop-shadow(-2px 0 rgba(112,255,218,.55)); }
+  51% { transform: translate(-1px, var(--ty, 0%)) rotate(var(--r, 0deg)); filter: drop-shadow(2px 0 rgba(181,112,255,.45)); }
+}
 @keyframes glyphIn {
   0% { opacity: 0; transform: translateY(var(--from, 36%)) rotate(calc(var(--r, 0deg) * -2)) scale(1.14); filter: blur(10px); }
   100% { opacity: 1; transform: translateY(var(--ty, 0%)) rotate(var(--r, 0deg)) scale(1); filter: blur(0); }
@@ -935,6 +942,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   var codeCtx = fxBinary.getContext('2d');
   var codeScale = .5;
   var codePointer = { x: -9999, y: -9999 };
+  var lastCodePointerMove = 0;
   var codeCommands = [
     '> render --world computer --seed 2049',
     '$ compile /geometry/*.mesh --output=light',
@@ -953,9 +961,14 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   }
   resizeCodeCanvas();
   window.addEventListener('resize', resizeCodeCanvas);
-  window.addEventListener('pointermove', function (e) { codePointer.x = e.clientX * codeScale; codePointer.y = e.clientY * codeScale; });
+  window.addEventListener('pointermove', function (e) {
+    codePointer.x = e.clientX * codeScale; codePointer.y = e.clientY * codeScale;
+    lastCodePointerMove = performance.now();
+  });
   function drawCodeMatrix(time) {
     codeFrame += 1;
+    var idle = time - lastCodePointerMove > 1100;
+    site.classList.toggle('is-idle', idle);
     if (codeFrame % 2 === 0) {
       var cw = fxBinary.width, ch = fxBinary.height;
       codeCtx.clearRect(0, 0, cw, ch);
@@ -968,7 +981,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
         var isCommand = ry === commandRow || ry === commandRow + 2 || ry === commandRow + 4;
         if (isCommand) {
           var command = codeCommands[(Math.floor(time / 1200) + Math.floor(ry / 2)) % codeCommands.length];
-          var offset = -Math.floor((time / 90 + ry * 13) % 22);
+          var offset = -Math.floor((time / 90 + ry * 13) % 22) + (idle && Math.random() > .9 ? (Math.random() - .5) * 12 : 0);
           var px = codePointer.x, py = codePointer.y;
           var dist = Math.hypot(cw * .35 - px, ry * 9 - py);
           var glow = Math.max(0, 1 - dist / 150);
@@ -986,6 +999,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
           codeCtx.shadowColor = '#69ffd9';
           codeCtx.shadowBlur = mouseGlow > .12 ? 4 + mouseGlow * 10 : 0;
           codeCtx.fillText(Math.random() > .5 ? '1' : '0', x, y);
+        }
+      }
+      if (idle && Math.random() > .9) {
+        for (var gi = 0; gi < 1 + Math.floor(Math.random() * 3); gi += 1) {
+          var gy = Math.floor(Math.random() * ch);
+          codeCtx.fillStyle = Math.random() > .5 ? 'rgba(112,255,218,.58)' : 'rgba(181,112,255,.48)';
+          codeCtx.fillRect(Math.floor(Math.random() * cw * .8), gy, 4 + Math.random() * cw * .22, 1 + Math.random() * 2);
         }
       }
       codeCtx.shadowBlur = 0;

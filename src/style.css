@@ -150,6 +150,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .glyph-ch.is-outline { color: transparent; -webkit-text-stroke: clamp(1.4px, 0.26vw, 3px) var(--ink); }
 .from-down .glyph-ch { --from: 36%; }
 .from-up .glyph-ch { --from: -36%; }
+.site.is-idle .glyph-set.is-on .glyph-ch { animation: glyphIdle 6s ease-in-out infinite; animation-delay: calc(var(--i) * 130ms); }
+@keyframes glyphIdle {
+  0%, 100% { transform: translateY(var(--ty, 0%)) rotate(var(--r, 0deg)); filter: none; }
+  47% { transform: translateY(calc(var(--ty, 0%) - 4px)) rotate(var(--r, 0deg)); }
+  49% { transform: translate(2px, calc(var(--ty, 0%) - 3px)) skewX(1deg); filter: drop-shadow(-2px 0 rgba(112,255,218,.55)); }
+  51% { transform: translate(-1px, var(--ty, 0%)) rotate(var(--r, 0deg)); filter: drop-shadow(2px 0 rgba(181,112,255,.45)); }
+}
 @keyframes glyphIn {
   0% { opacity: 0; transform: translateY(var(--from, 36%)) rotate(calc(var(--r, 0deg) * -2)) scale(1.14); filter: blur(10px); }
   100% { opacity: 1; transform: translateY(var(--ty, 0%)) rotate(var(--r, 0deg)) scale(1); filter: blur(0); }
