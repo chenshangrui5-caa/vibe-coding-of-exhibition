@@ -10,5 +10,5 @@ const css = await readFile(resolve(root, cssPath.slice(1)), 'utf8');
 const js = await readFile(resolve(root, jsPath.slice(1)), 'utf8');
 html = html.replace(/<link[^>]+\.css"[^>]*>/, `<style>${css}</style>`);
 html = html.replace(/<script[^>]+\.js"[^>]*><\/script>/, `<script type="module">${js}</script>`);
-await writeFile(resolve('计算万千世界-可编辑.html'), html, 'utf8');
+await writeFile(resolve('计算万千世界-可编辑.html'), `\uFEFF${html}`, 'utf8');
 console.log('Created 计算万千世界-可编辑.html');
