@@ -1054,12 +1054,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
   function cardStyle(el, d) {
     var ad = Math.min(Math.abs(d), 4);
-    var y = d * window.innerHeight * (window.innerWidth < 700 ? .48 : .58);
-    var x = d === 0 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 2) * 18;
+    var y = d * window.innerHeight * (window.innerWidth < 700 ? .34 : .42);
+    var x = d === 0 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 2) * 10;
     var z = -ad * 105;
-    var rx = -d * 19;
+    var rx = -d * 7;
+    var rz = d === 0 ? 0 : (Math.abs(d) % 2 ? -2.2 : 2.2);
     var sc = ad === 0 ? 1 : Math.max(0.78, 1 - ad * 0.075);
-    el.style.transform = 'translate(-50%, -50%) translate3d(' + x + 'px, ' + y + 'px, ' + z + 'px) rotateX(' + rx + 'deg) scale(' + sc + ')';
+    el.style.transform = 'translate(-50%, -50%) translate3d(' + x + 'px, ' + y + 'px, ' + z + 'px) rotateX(' + rx + 'deg) rotateZ(' + rz + 'deg) scale(' + sc + ')';
     el.style.opacity = ad === 0 ? '1' : (ad === 1 ? '0.66' : '0');
     el.style.zIndex = String(30 - ad);
     el.style.pointerEvents = ad <= 1 ? 'auto' : 'none';
