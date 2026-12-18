@@ -379,9 +379,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 @keyframes hintIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 /* ---------- ticker ---------- */
-.ticker { position: relative; z-index: 55; flex: none; height: 28px; border-top: 1px solid var(--line); overflow: hidden; background: #0b0b0b; }
+.ticker { position: relative; z-index: 55; flex: none; height: 56px; border-top: 1px solid var(--line); overflow: hidden; background: #0b0b0b; }
 .ticker-track { display: flex; width: max-content; height: 100%; align-items: center; animation: ticker 48s linear infinite; will-change: transform; }
-.ticker-item { font: 500 9.5px/1 var(--font-mono); letter-spacing: 0.14em; white-space: pre; color: var(--dim); }
+.ticker-item { font: italic 500 9.5px/1 var(--font-mono); letter-spacing: 0.14em; white-space: pre; color: var(--dim); }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ---------- bottom sheet ---------- */
@@ -471,7 +471,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 
   .qr-pop { right: 10px; bottom: auto; top: 34px; width: 132px; }
 
-  .ticker { height: 24px; }
+  .ticker { height: 48px; }
   .ticker-item { font-size: 8.5px; letter-spacing: 0.1em; }
 
   .sheet { grid-template-columns: 1.08fr 0.92fr 1.12fr; }
