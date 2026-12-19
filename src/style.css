@@ -135,7 +135,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 }
 .glyph.len-2 { font-size: min(64vh, 48vw); }
 .glyph.len-4 { font-size: min(50vh, 24.2vw); letter-spacing: -0.06em; }
-.glyph.privacy-glyph { flex-direction: column; align-items: flex-start; gap: 0; margin-top: -14vh; font-size: min(64vh, 48vw); line-height: 1.12; letter-spacing: -0.07em; }
+.glyph.privacy-glyph { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 0; font-size: min(50vh, 24.2vw); line-height: 1.12; letter-spacing: -0.07em; }
 .privacy-glyph .privacy-line { white-space: nowrap; }
 .privacy-glyph .privacy-line:nth-child(2) { margin-left: .72em; }
 .glyph-ch {
@@ -436,7 +436,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   }
   .glyph.len-2 { font-size: min(32vh, 43vw); }
   .glyph.len-4 { font-size: min(25vh, 21.5vw); }
-  .glyph.privacy-glyph { font-size: min(32vh, 43vw); margin-top: -10vh; }
+  .glyph.privacy-glyph { font-size: min(25vh, 21.5vw); margin-top: 0; }
   .glyph-ch.is-outline { -webkit-text-stroke-width: 1.4px; }
 
   .card { top: 43%; }
