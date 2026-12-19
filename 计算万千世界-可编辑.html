@@ -169,10 +169,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 }
 .glyph.len-2 { font-size: min(64vh, 48vw); }
 .glyph.len-4 { font-size: min(50vh, 24.2vw); letter-spacing: -0.06em; }
-.glyph.privacy-glyph { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 0; font-size: min(50vh, 24.2vw); line-height: 1.12; letter-spacing: -0.07em; }
-.privacy-glyph .privacy-line { white-space: nowrap; }
-.privacy-glyph .privacy-line:first-child { --r: -2.4deg; --ty: -1%; margin-left: .06em; }
-.privacy-glyph .privacy-line:nth-child(2) { --r: 2deg; --ty: 1%; margin-left: .9em; }
+.glyph.privacy-glyph { margin-top: 0; }
 .glyph-ch {
   display: inline-block; will-change: transform;
   animation: glyphIn 0.95s cubic-bezier(0.16, 0.84, 0.22, 1) both;
@@ -471,7 +468,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   }
   .glyph.len-2 { font-size: min(32vh, 43vw); }
   .glyph.len-4 { font-size: min(25vh, 21.5vw); }
-  .glyph.privacy-glyph { font-size: min(25vh, 21.5vw); margin-top: 0; }
   .glyph-ch.is-outline { -webkit-text-stroke-width: 1.4px; }
 
   .card { top: 43%; }
@@ -655,7 +651,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
       <div class="glyph len-2 glyph-set" data-fig="05" data-latin="WORKS"><span class="glyph-ch is-solid" style="--i:0">作</span><span class="glyph-ch is-outline" style="--i:1">品</span></div>
       <div class="glyph len-2 glyph-set" data-fig="05" data-latin="WORKS"><span class="glyph-ch is-solid" style="--i:0">作</span><span class="glyph-ch is-outline" style="--i:1">品</span></div>
       <div class="glyph len-2 glyph-set" data-fig="05" data-latin="WORKS"><span class="glyph-ch is-solid" style="--i:0">作</span><span class="glyph-ch is-outline" style="--i:1">品</span></div>
-      <div class="glyph privacy-glyph glyph-set" data-fig="08" data-latin="PRIVACY / SURVEILLANCE"><span class="glyph-ch is-solid privacy-line" style="--i:0">数据隐私</span><span class="glyph-ch is-outline privacy-line" style="--i:1">监控</span></div>
+      <div class="glyph len-4 privacy-glyph glyph-set" data-fig="08" data-latin="DATA PRIVACY"><span class="glyph-ch is-solid" style="--i:0">数</span><span class="glyph-ch is-outline" style="--i:1">据</span><span class="glyph-ch is-solid" style="--i:2">隐</span><span class="glyph-ch is-outline" style="--i:3">私</span></div>
       <!-- 06 参观 -->
       <!-- 07 购票 -->
     </div>
