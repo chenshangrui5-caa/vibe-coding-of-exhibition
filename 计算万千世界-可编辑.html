@@ -171,7 +171,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .glyph.len-4 { font-size: min(50vh, 24.2vw); letter-spacing: -0.06em; }
 .glyph.privacy-glyph { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 0; font-size: min(50vh, 24.2vw); line-height: 1.12; letter-spacing: -0.07em; }
 .privacy-glyph .privacy-line { white-space: nowrap; }
-.privacy-glyph .privacy-line:nth-child(2) { margin-left: .72em; }
+.privacy-glyph .privacy-line:first-child { --r: -2.4deg; --ty: -1%; margin-left: .06em; }
+.privacy-glyph .privacy-line:nth-child(2) { --r: 2deg; --ty: 1%; margin-left: .9em; }
 .glyph-ch {
   display: inline-block; will-change: transform;
   animation: glyphIn 0.95s cubic-bezier(0.16, 0.84, 0.22, 1) both;
