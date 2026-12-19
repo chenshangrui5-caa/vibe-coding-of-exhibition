@@ -136,6 +136,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
 .glyph.len-2 { font-size: min(64vh, 48vw); }
 .glyph.len-4 { font-size: min(50vh, 24.2vw); letter-spacing: -0.06em; }
 .glyph.privacy-glyph { margin-top: 0; }
+.glyph.ethics-glyph { margin-top: -3vh; }
+.ethics-copy .m-p { font-size: 10px; line-height: 1.55; margin-bottom: 8px; }
 .glyph-ch {
   display: inline-block; will-change: transform;
   animation: glyphIn 0.95s cubic-bezier(0.16, 0.84, 0.22, 1) both;
